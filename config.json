@@ -1,0 +1,19 @@
+{
+    "root_dir": "H:\\tool\\40004-20251031",
+    "file_globs": [
+        "*.sql"
+    ],
+    "recursive": true,
+    "output_dir": "H:\\tool\\40004-20251031-new",
+    "csv_encoding": "utf-8-sig",
+    "enable_keyword_check": true,
+    "enable_encoding_check": true,
+    "keywords": [
+        "99101",
+        "00501"
+    ],
+    "folder_encoding_rules": {
+        "100_プログラム入替\\30_入替プログラム\\★全顧客\\Service\\QAP\\SQL": "shift_jis",
+        "200_データベース作業": "utf-8-bom"
+    }
+}
