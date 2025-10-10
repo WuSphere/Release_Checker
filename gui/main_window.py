@@ -21,6 +21,7 @@ from gui.components.log_display import LogDisplay
 from gui.tabs.basic_settings import BasicSettingsTab
 from gui.tabs.keyword_settings import KeywordSettingsTab
 from gui.tabs.encoding_settings import EncodingSettingsTab
+from .auxiliary_window import AuxiliaryWindow
 
 
 class MainWindow:
@@ -70,13 +71,14 @@ class MainWindow:
         self.log_display = LogDisplay(main_frame)
     
     def create_execution_area(self, parent):
-        """创建执行按钮区域"""
+        """実行ボタンエリアを作成"""
         exec_frame = ttk.Frame(parent)
         exec_frame.pack(fill=tk.X, pady=10)
         
         ttk.Button(exec_frame, text="スキャン実行", command=self.run_scan, width=20).pack(side=tk.LEFT, padx=5)
         ttk.Button(exec_frame, text="エンコード変換", command=self.run_encoding_fix, width=20).pack(side=tk.LEFT, padx=5)
         ttk.Button(exec_frame, text="設定を保存", command=self.save_config, width=20).pack(side=tk.LEFT, padx=5)
+        ttk.Button(exec_frame, text="補助機能", command=self.open_auxiliary_functions, width=20).pack(side=tk.LEFT, padx=5)
     
     def load_config(self):
         """加载配置"""
@@ -472,3 +474,19 @@ class MainWindow:
         
         dialog.bind('<Return>', lambda e: dialog.destroy())
         dialog.focus_set()
+    
+    def open_auxiliary_functions(self):
+        """補助機能ウィンドウを開く"""
+        
+        # 現在の基本設定から初期ディレクトリを取得
+        current_config = self.basic_tab.get_config()
+        initial_directory = current_config.get("root_dir", "")
+        
+        # 補助機能ウィンドウを作成
+        aux_window = AuxiliaryWindow(
+            parent=self.root, 
+            initial_directory=initial_directory,
+            log_callback=self.log_display.log_info,
+            progress_callback=self.progress_display.update_progress
+        )
+        aux_window.show()
