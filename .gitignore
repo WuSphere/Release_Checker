@@ -1,0 +1,21 @@
+# Python cache and local runtime output
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Build outputs
+build/
+dist/
+bin/
+obj/
+
+# Release artifacts
+ReleaseChecker_v*.zip
+*.spec
+
+# Local app settings
+settings.json
+
+# Scan outputs
+*スキャン結果*.csv
+*ファイル名変更結果*.csv

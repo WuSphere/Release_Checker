@@ -1,0 +1,285 @@
+<Window x:Class="ReleaseChecker.CoolUI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Release Checker" Width="1240" Height="780"
+        MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="#080D18">
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#080D18" Offset="0"/>
+                <GradientStop Color="#12243B" Offset="0.45"/>
+                <GradientStop Color="#111827" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <Grid Margin="26">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#80101827" BorderBrush="#344763" BorderThickness="1" CornerRadius="8"
+                            Padding="4">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="CheckModeButton" Content="チェック" Click="OnShowCheckClicked"
+                                    Style="{StaticResource SegmentButtonStyle}"
+                                    Background="{StaticResource Accent}" Foreground="#07101D" BorderThickness="0"
+                                    MinWidth="96" Margin="0,0,4,0"/>
+                            <Button x:Name="ConvertModeButton" Content="エンコード変換" Click="OnShowConvertClicked"
+                                    Style="{StaticResource SegmentButtonStyle}"
+                                    Background="Transparent" Foreground="{StaticResource MutedInk}" BorderThickness="0"
+                                    MinWidth="132"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="ModeSummaryText" Text="概要: 文字コード検出・キーワード確認・CSV出力"
+                               Foreground="{StaticResource AccentHot}" FontWeight="SemiBold"
+                               Margin="14,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel x:Name="CheckActionButtons" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="設定読込" Click="OnLoadConfigClicked" Margin="0,0,10,0"/>
+                    <Button Content="設定保存" Click="OnSaveConfigClicked" Background="{StaticResource Ok}" Margin="0,0,10,0"/>
+                    <Button Content="スキャン実行" Click="OnScanClicked" Background="{StaticResource AccentHot}" Foreground="White"/>
+                </StackPanel>
+                <TextBlock x:Name="ConvertModeBadge" Grid.Column="1" Text="エンコード変換モード"
+                           Visibility="Collapsed" VerticalAlignment="Center"
+                           Foreground="{StaticResource MutedInk}" FontWeight="SemiBold"/>
+            </Grid>
+
+            <Grid x:Name="CheckView" Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="8" Padding="18">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="スキャン設定" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+                        <TextBlock Text="対象フォルダ" Foreground="{StaticResource MutedInk}"/>
+                        <Grid Margin="0,6,0,13">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="RootDirBox"/>
+                            <Button Grid.Column="1" Content="参照" Click="OnBrowseRootClicked" Margin="8,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock Text="対象ファイルパターン" Foreground="{StaticResource MutedInk}"/>
+                        <TextBox x:Name="GlobsBox" Margin="0,6,0,13"/>
+
+                        <TextBlock Text="CSV出力フォルダ" Foreground="{StaticResource MutedInk}"/>
+                        <Grid Margin="0,6,0,13">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="OutputDirBox"/>
+                            <Button Grid.Column="1" Content="参照" Click="OnBrowseOutputClicked" Margin="8,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock Text="出力CSV文字コード" Foreground="{StaticResource MutedInk}"/>
+                        <TextBox x:Name="CsvEncodingBox" Margin="0,6,0,13"/>
+
+                        <TextBlock Text="検索キーワード" Foreground="{StaticResource MutedInk}"/>
+                        <TextBox x:Name="KeywordsBox" AcceptsReturn="True" Height="96" TextWrapping="Wrap" Margin="0,6,0,13"/>
+
+                        <WrapPanel Margin="0,2,0,14">
+                            <CheckBox x:Name="RecursiveBox" Content="サブフォルダも対象" IsChecked="True" Margin="0,0,18,8"/>
+                            <CheckBox x:Name="KeywordBox" Content="キーワード確認" IsChecked="True" Margin="0,0,18,8"/>
+                            <CheckBox x:Name="EncodingBox" Content="文字コード検出" IsChecked="True" Margin="0,0,18,8"/>
+                        </WrapPanel>
+
+                        <Border Background="#80182138" BorderBrush="#31415F" BorderThickness="1" CornerRadius="8" Padding="13">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="ファイル数" Foreground="{StaticResource MutedInk}" FontSize="12"/>
+                                    <TextBlock x:Name="FilesCountText" Text="0" FontSize="24" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="一致数" Foreground="{StaticResource MutedInk}" FontSize="12"/>
+                                    <TextBlock x:Name="MatchCountText" Text="0" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentHot}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                    <TextBlock Text="状態" Foreground="{StaticResource MutedInk}" FontSize="12"/>
+                                    <TextBlock x:Name="StatusText" Text="待機中" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Ok}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="58"/>
+                            </Grid.ColumnDefinitions>
+                            <ProgressBar x:Name="ScanProgress" Height="12" Foreground="{StaticResource Accent}"/>
+                            <TextBlock x:Name="ProgressText" Grid.Column="1" Text="0%" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </Grid>
+                        <TextBlock x:Name="CsvOutputText" Text="CSV未出力" Foreground="{StaticResource MutedInk}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="2*"/>
+                        <RowDefinition Height="18"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="スキャン結果" FontSize="19" FontWeight="SemiBold"/>
+                            <DataGrid x:Name="ResultsGrid" Grid.Row="1" Margin="0,12,0,0"
+                                      AutoGenerateColumns="False" IsReadOnly="True"
+                                      Background="#101827" Foreground="{StaticResource Ink}"
+                                      RowBackground="#141D31" AlternatingRowBackground="#17223A"
+                                      GridLinesVisibility="Horizontal" BorderThickness="0"
+                                      HeadersVisibility="Column">
+                                <DataGrid.ColumnHeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#26344F"/>
+                                        <Setter Property="Foreground" Value="#EAF1FF"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Padding" Value="10,8"/>
+                                        <Setter Property="BorderBrush" Value="#3B4E70"/>
+                                        <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                                    </Style>
+                                </DataGrid.ColumnHeaderStyle>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="ファイルパス" Binding="{Binding Path}" Width="*"/>
+                                    <DataGridTextColumn Header="エンコード" Binding="{Binding Encoding}" Width="135"/>
+                                    <DataGridTextColumn Header="エンコード結果" Binding="{Binding EncodingCheck}" Width="135"/>
+                                    <DataGridTextColumn Header="キーワード結果" Binding="{Binding KeywordCheck}" Width="135"/>
+                                    <DataGridTextColumn Header="最終結果" Binding="{Binding FinalResult}" Width="110"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="8" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+                            <TextBlock Text="実行ログ" FontSize="19" FontWeight="SemiBold"/>
+                            <TextBox x:Name="LogBox" Grid.Row="1" Margin="0,12,0,0"
+                                     FontFamily="Consolas" FontSize="12"
+                                     AcceptsReturn="True" IsReadOnly="True"
+                                     VerticalScrollBarVisibility="Auto"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <Grid x:Name="EncodeConvertView" Grid.Row="1" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="420"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="8" Padding="18">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <TextBlock Text="エンコード変換設定" FontSize="19" FontWeight="SemiBold" Margin="0,0,0,16"/>
+
+                        <TextBlock Text="対象フォルダ" Foreground="{StaticResource MutedInk}"/>
+                        <Grid Margin="0,6,0,13">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ConvertRootDirBox"/>
+                            <Button Grid.Column="1" Content="参照" Click="OnBrowseConvertRootClicked" Margin="8,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock Text="変換後エンコード" Foreground="{StaticResource MutedInk}"/>
+                        <Border Background="#0F1728" BorderBrush="#344763" BorderThickness="1" CornerRadius="4" Padding="10,9" Margin="0,6,0,13">
+                            <WrapPanel>
+                                <RadioButton x:Name="ConvertUtf8BomRadio" GroupName="ConvertEncoding" Content="UTF-8 BOM" IsChecked="True"/>
+                                <RadioButton x:Name="ConvertUtf8Radio" GroupName="ConvertEncoding" Content="UTF-8"/>
+                                <RadioButton x:Name="ConvertCp932Radio" GroupName="ConvertEncoding" Content="CP932 / Shift_JIS"/>
+                            </WrapPanel>
+                        </Border>
+
+                        <TextBlock Text="対象ファイルパターン" Foreground="{StaticResource MutedInk}"/>
+                        <TextBox x:Name="ConvertGlobsBox" Text="*.sql" Margin="0,6,0,13"/>
+
+                        <WrapPanel Margin="0,2,0,14">
+                            <CheckBox x:Name="ConvertRecursiveBox" Content="サブフォルダも対象" IsChecked="True" Margin="0,0,18,8"/>
+                        </WrapPanel>
+
+                        <Button Content="変換実行" Click="OnConvertEncodingClicked" Background="{StaticResource AccentHot}" Foreground="White" Margin="0,4,0,16"/>
+
+                        <Border Background="#80182138" BorderBrush="#31415F" BorderThickness="1" CornerRadius="8" Padding="13">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="対象数" Foreground="{StaticResource MutedInk}" FontSize="12"/>
+                                    <TextBlock x:Name="ConvertFilesCountText" Text="0" FontSize="24" FontWeight="Bold"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="変換数" Foreground="{StaticResource MutedInk}" FontSize="12"/>
+                                    <TextBlock x:Name="ConvertedCountText" Text="0" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Accent}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                    <TextBlock Text="状態" Foreground="{StaticResource MutedInk}" FontSize="12"/>
+                                    <TextBlock x:Name="ConvertStatusText" Text="待機中" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Ok}"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Grid Margin="0,18,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="58"/>
+                            </Grid.ColumnDefinitions>
+                            <ProgressBar x:Name="ConvertProgress" Height="12" Foreground="{StaticResource Accent}"/>
+                            <TextBlock x:Name="ConvertProgressText" Grid.Column="1" Text="0%" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        </Grid>
+                        <TextBlock x:Name="ConvertOutputText" Text="変換結果未出力" Foreground="{StaticResource MutedInk}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <Border Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource PanelLine}" BorderThickness="1" CornerRadius="8" Padding="16">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="変換ログ" FontSize="19" FontWeight="SemiBold"/>
+                        <TextBox x:Name="ConvertLogBox" Grid.Row="1" Margin="0,12,0,0"
+                                 FontFamily="Consolas" FontSize="12"
+                                 AcceptsReturn="True" IsReadOnly="True"
+                                 VerticalScrollBarVisibility="Auto"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

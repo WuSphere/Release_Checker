@@ -1,129 +1,21 @@
-# リリースチェッカー GUI版
+# Release Checker
 
-このアプリケーションは、指定したディレクトリ内のファイルのエンコーディングを検出し、特定のキーワードを検索してCSV形式で結果を出力するツールです。
+This repository is split into two implementations.
 
-## 機能
+## Folders
 
-- **GUI インターフェース**: 設定の編集と実行が簡単
-- **config.json 連携**: 初期値として config.json を読み込み
-- **リアルタイム設定**: GUI上で設定を変更可能
-- **バックグラウンド実行**: スキャン実行中もGUIが応答可能
-- **詳細ログ**: 実行過程をリアルタイムで表示
+- `python_version/` - original Python / tkinter implementation.
+- `dotnet_version/ReleaseChecker.CoolUI/` - C# / WPF implementation.
 
-## ファイル構成
+## Run .NET UI
 
-```
-release_check/
-├── config.json                    # 設定ファイル
-├── release_check.py               # メインスキャンロジック
-├── release_check_gui.py           # GUI アプリケーション
-├── launcher.py                    # 起動チェッカー（推奨）
-├── run_gui.bat                    # Windows バッチファイル起動
-└── README.md                      # このファイル
+```powershell
+dotnet run --project dotnet_version\ReleaseChecker.CoolUI\ReleaseChecker.CoolUI.csproj
 ```
 
-## 起動方法
+## Run Python UI
 
-### 方法1: 起動チェッカーを使用（推奨）
-```bash
-python launcher.py
+```powershell
+cd python_version
+python main.py
 ```
-
-### 方法2: 直接起動
-```bash
-python release_check_gui.py
-```
-
-### 方法3: バッチファイル（Windows）
-```bash
-run_gui.bat
-```
-
-## 使い方
-
-### 1. 初期設定の読み込み
-アプリケーション起動時に `config.json` の内容が自動的に読み込まれ、各フィールドに表示されます。
-
-### 2. 設定の編集
-以下の項目を設定できます：
-
-- **ルートディレクトリ**: スキャン対象のディレクトリパス
-- **検索キーワード**: ファイル内容を検索するキーワード（カンマ区切り）
-- **ファイルパターン**: 検索対象のファイルパターン（カンマ区切り、例: `*.sql, *.txt`）
-- **サブディレクトリも検索**: 再帰的に検索するかどうか
-- **CSV出力パス**: 結果を保存するCSVファイルのパス
-- **CSVエンコーディング**: 出力CSVファイルのエンコーディング
-
-### 3. スキャンの実行
-1. 設定を確認・修正
-2. 「スキャン実行」ボタンをクリック
-3. 実行ログでリアルタイム進捗を確認
-4. 完了時に結果CSVファイルが生成される
-
-### 4. 設定の保存・読み込み
-- **設定を保存**: 現在のGUI設定を `config.json` に保存
-- **設定を読み込み**: `config.json` から設定を再読み込み
-
-## 設定例
-
-```json
-{
-    "root_dir": "H:/tool/40004-20250908",
-    "search_terms": ["99101", "SELECT"],
-    "file_globs": ["*.sql", "*.txt", "*.log"],
-    "recursive": true,
-    "csv_path": "scan_result.csv",
-    "csv_encoding": "utf-8-sig"
-}
-```
-
-## 出力CSV形式
-
-CSVファイルには以下の列が含まれます：
-
-- `path`: ファイルパス
-- `size_bytes`: ファイルサイズ（バイト）
-- `encoding`: 検出されたエンコーディング
-- `confidence`: 検出の信頼度
-- `evidence`: 検出根拠の詳細（JSON形式）
-- `note`: 追加の注記
-- `matched`: キーワードマッチの有無
-- `count_by_term`: キーワード別ヒット数（JSON形式）
-- `first_hits`: 最初の10件のヒット詳細（JSON形式）
-
-## サポートされるエンコーディング
-
-- UTF-8 (BOMあり/なし)
-- UTF-16 LE/BE
-- UTF-32 LE/BE
-- Shift_JIS
-- CP932 (Windows-31J)
-- EUC-JP
-- ISO-2022-JP
-- ASCII
-
-## トラブルシューティング
-
-### tkinter が見つからない
-```
-✗ tkinter が見つかりません
-```
-- Pythonを再インストールしてtkinterを含める
-- または、Anacondaなどの完全なPythonディストリビューションを使用
-
-### ファイルが見つからない
-```
-✗ release_check.py が見つかりません
-```
-- `release_check.py` が同じフォルダにあることを確認
-- すべてのファイルが正しい場所にあることを確認
-
-### 権限エラー
-- 管理者権限でコマンドプロンプトを開いて実行
-- 出力先ディレクトリの書き込み権限を確認
-
-## 注意事項
-
-- 大きなディレクトリをスキャンする場合、実行時間が長くなる可能性があります
-- バックグラウンド実行中はGUIが応答可能ですが、複数のスキャンを同時実行しないでください
-- CSVファイルのエンコーディングは、Excelでの表示を考慮して `utf-8-sig` を推奨します
